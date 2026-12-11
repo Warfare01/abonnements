@@ -30,7 +30,15 @@ Configuration : Android 7.0 (API 24) ou plus récent, processeurs arm64 et armv7
 
 ### PC Windows
 
-Lancer `Abonnements-PC.exe`. Les données sont dans `%APPDATA%\Abonnements`.
+1. Télécharger `Abonnements-1.0-Installateur.exe`.
+2. Double-cliquer dessus, puis suivre les trois écrans de l'installateur en français.
+3. Lancer « Abonnements » depuis le menu Démarrer ou le Bureau.
+
+L'installation se fait pour votre compte, sans mot de passe administrateur.
+Programme : `%LOCALAPPDATA%\Programs\Abonnements`. Données : `%APPDATA%\Abonnements`.
+Pour désinstaller : Paramètres Windows → Applications → Abonnements → Désinstaller.
+
+`Abonnements-PC.exe` sert aussi sans installation (fichier unique).
 
 ## Construire
 
@@ -41,6 +49,16 @@ Prérequis : Rust, Android SDK, NDK, Gradle 8.7, Java 21.
 ```bash
 cargo build --release --bin abonnements
 ```
+
+### Installateur Windows
+
+```bash
+bash scripts/construire-installateur.sh
+```
+
+Le script compile le programme PC, puis empaquette l'installateur avec Inno Setup.
+Sortie : `dist/Abonnements-1.0-Installateur.exe`.
+Le compilateur Inno Setup doit être présent ; le script indique son chemin s'il manque.
 
 ### APK Android
 
@@ -84,6 +102,10 @@ Les bibliothèques `android/app/src/main/jniLibs/*.so` sont envoyées : elles pe
 | `scripts/construire-apk.sh` | Construction de l'APK |
 | `assets/icone-512.png` | Logo : carré bleu arrondi avec un signe euro |
 | `assets/icone-256.png` | Même logo, utilisé comme icône de la fenêtre sur PC |
+| `assets/icone.ico` | Icône Windows (programme, raccourcis, installateur) |
+| `assets/assistant-*.bmp` | Images de l'assistant d'installation |
+| `installateur/abonnements.iss` | Script de l'installateur Windows |
+| `build.rs` | Ajoute l'icône au programme Windows |
 | `android/app/src/main/res/mipmap-*` | Icônes Android selon la densité de l'écran |
 
 ## Limites connues
