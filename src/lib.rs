@@ -24,14 +24,25 @@ fn dossier_pc() -> PathBuf {
     PathBuf::from(".")
 }
 
+/// Logo de l'application, utilisé comme icône de la fenêtre.
+fn icone_fenetre() -> Option<std::sync::Arc<egui::IconData>> {
+    eframe::icon_data::from_png_bytes(include_bytes!("../assets/icone-256.png"))
+        .ok()
+        .map(std::sync::Arc::new)
+}
+
 /// Lance l'application de bureau (Windows, Linux, macOS).
 pub fn lancer_pc() -> eframe::Result<()> {
     let chemin = dossier_pc().join(storage::FICHIER);
+    let mut fenetre = egui::ViewportBuilder::default()
+        .with_inner_size([460.0, 880.0])
+        .with_min_inner_size([340.0, 560.0])
+        .with_title("Mes abonnements");
+    if let Some(icone) = icone_fenetre() {
+        fenetre = fenetre.with_icon(icone);
+    }
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_inner_size([460.0, 880.0])
-            .with_min_inner_size([340.0, 560.0])
-            .with_title("Mes abonnements"),
+        viewport: fenetre,
         ..Default::default()
     };
     eframe::run_native(

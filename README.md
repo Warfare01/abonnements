@@ -3,6 +3,8 @@
 Application de gestion d'abonnements, hors ligne et en français.
 Même code en Rust pour Android (APK) et pour le PC (Windows).
 
+![Logo de l'application](assets/icone-256.png)
+
 ## Fonctions
 
 - Noter un abonnement : nom, prix, périodicité (mensuel ou annuel), date, catégorie.
@@ -80,6 +82,9 @@ Les bibliothèques `android/app/src/main/jniLibs/*.so` sont envoyées : elles pe
 | `android/` | Projet Gradle, activité, notifications et démarrage automatique |
 | `android/app/src/main/jniLibs/` | Bibliothèques Rust compilées pour arm64 et armv7 |
 | `scripts/construire-apk.sh` | Construction de l'APK |
+| `assets/icone-512.png` | Logo : carré bleu arrondi avec un signe euro |
+| `assets/icone-256.png` | Même logo, utilisé comme icône de la fenêtre sur PC |
+| `android/app/src/main/res/mipmap-*` | Icônes Android selon la densité de l'écran |
 
 ## Limites connues
 
