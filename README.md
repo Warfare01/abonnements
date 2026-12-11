@@ -62,7 +62,8 @@ bash scripts/publier.sh "message de la mise à jour"
 ```
 
 Le script enregistre les fichiers et les envoie sur `https://github.com/Warfare01/abonnements`.
-Les dossiers `target/`, `android/app/build/`, `android/app/src/main/jniLibs/` et `android/local.properties` ne sont pas envoyés : ils se recréent à la compilation ou dépendent de la machine.
+Les dossiers `target/`, `android/app/build/`, `android/.gradle/` et le fichier `android/local.properties` ne sont pas envoyés : ils se recréent à la compilation ou dépendent de la machine.
+Les bibliothèques `android/app/src/main/jniLibs/*.so` sont envoyées : elles permettent de construire l'APK même sans Rust installé.
 
 ## Organisation du code
 
@@ -75,6 +76,7 @@ Les dossiers `target/`, `android/app/build/`, `android/app/src/main/jniLibs/` et
 | `src/ui/` | Écrans : accueil, formulaire, détail, rappels, thème |
 | `src/lib.rs` | Démarrage PC et Android |
 | `android/` | Projet Gradle, activité, notifications et démarrage automatique |
+| `android/app/src/main/jniLibs/` | Bibliothèques Rust compilées pour arm64 et armv7 |
 | `scripts/construire-apk.sh` | Construction de l'APK |
 
 ## Limites connues
