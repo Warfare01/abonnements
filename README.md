@@ -15,6 +15,8 @@ Même code en Rust pour Android (APK) et pour le PC (Windows).
 
 ## Installation
 
+Télécharger les fichiers sur la page des versions : https://github.com/Warfare01/abonnements/releases
+
 ### Téléphone Android
 
 1. Copier `Abonnements-1.0-Android.apk` sur le téléphone.
