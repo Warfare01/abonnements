@@ -41,6 +41,8 @@ pub struct App {
     pub confirmation: Option<u64>,
     pub notifs_bloquees: bool,
     pub notifs_disponibles: bool,
+    /// Nombre de jours saisi dans le champ libre de l'écran Rappels.
+    pub delai_texte: String,
     derniere_verif: f64,
 }
 
@@ -54,6 +56,7 @@ impl App {
         };
         let aujourd_hui = calc::aujourd_hui();
         let dates_changees = calc::mettre_a_jour_dates(&mut donnees.abonnements, aujourd_hui);
+        let delai_texte = donnees.reglages.jours_avant.to_string();
 
         let mut app = Self {
             donnees,
@@ -67,6 +70,7 @@ impl App {
             confirmation: None,
             notifs_bloquees: notify::bloquees(),
             notifs_disponibles: notify::disponibles(),
+            delai_texte,
             derniere_verif: 0.0,
         };
 

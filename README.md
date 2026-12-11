@@ -11,7 +11,7 @@ Même code en Rust pour Android (APK) et pour le PC (Windows).
 - Résumé en euros : total par mois, total par an, nombre d'abonnements actifs.
 - Liste triée par date de renouvellement, avec code couleur : vert, orange à moins de 7 jours, rouge à moins de 3 jours.
 - Fiche détaillée avec modification et suppression (avec confirmation).
-- Rappels avant chaque renouvellement : interrupteur, choix 1, 3 ou 7 jours, liste des rappels prévus.
+- Rappels avant chaque renouvellement : interrupteur, choix 1 jour, 3 jours, 7 jours ou 1 mois, champ libre de 1 à 365 jours, liste des rappels prévus.
 - Notifications Android avec le nom, le prix et la date. Elles marchent application fermée et après un redémarrage du téléphone.
 - Données stockées sur le téléphone ou le PC, sans compte et sans serveur.
 

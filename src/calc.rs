@@ -154,7 +154,7 @@ pub fn mettre_a_jour_dates(abonnements: &mut [Abonnement], aujourd_hui: NaiveDat
 }
 
 /// Date à laquelle envoyer le rappel pour un abonnement.
-pub fn date_rappel(abonnement: &Abonnement, jours_avant: u8) -> NaiveDate {
+pub fn date_rappel(abonnement: &Abonnement, jours_avant: u16) -> NaiveDate {
     abonnement
         .prochaine
         .checked_sub_days(chrono::Days::new(jours_avant as u64))
@@ -165,7 +165,7 @@ pub fn date_rappel(abonnement: &Abonnement, jours_avant: u8) -> NaiveDate {
 /// `None` si le renouvellement est déjà passé (il sera avancé au prochain démarrage).
 pub fn date_rappel_effective(
     abonnement: &Abonnement,
-    jours_avant: u8,
+    jours_avant: u16,
     aujourd_hui: NaiveDate,
 ) -> Option<NaiveDate> {
     if abonnement.prochaine < aujourd_hui {

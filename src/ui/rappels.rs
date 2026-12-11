@@ -9,7 +9,16 @@ use super::{bouton_principal, carte, etiquette, App};
 use crate::calc;
 use crate::notify;
 
-pub const DELAIS: [u8; 3] = [1, 3, 7];
+pub const DELAIS: [u16; 4] = [1, 3, 7, 30];
+
+/// Texte d'un délai : « 1 jour », « 1 mois », « 12 jours ».
+fn texte_delai(delai: u16) -> String {
+    match delai {
+        1 => "1 jour".to_string(),
+        30 => "1 mois".to_string(),
+        j => format!("{j} jours"),
+    }
+}
 
 impl App {
     pub(crate) fn ecran_rappels(&mut self, ui: &mut egui::Ui) {
@@ -65,18 +74,13 @@ impl App {
                         .color(theme::TEXTE_DOUX),
                 );
                 ui.add_space(8.0);
-                ui.horizontal(|ui| {
-                    ui.spacing_mut().item_spacing.x = 8.0;
-                    let largeur = ((ui.available_width() - 16.0) / 3.0).max(72.0);
+                ui.horizontal_wrapped(|ui| {
+                    ui.spacing_mut().item_spacing = Vec2::new(8.0, 8.0);
+                    let largeur = ((ui.available_width() - 24.0) / 4.0).max(70.0);
                     for delai in DELAIS {
                         let choisi = jours_avant == delai;
-                        let texte = if delai == 1 {
-                            "1 jour".to_string()
-                        } else {
-                            format!("{delai} jours")
-                        };
                         let bouton = egui::Button::new(
-                            RichText::new(texte).size(14.5).color(if choisi {
+                            RichText::new(texte_delai(delai)).size(14.5).color(if choisi {
                                 Color32::WHITE
                             } else {
                                 theme::TEXTE
@@ -88,10 +92,49 @@ impl App {
                         if ui.add_sized([largeur, 42.0], bouton).clicked() && !choisi {
                             jours_avant = delai;
                             self.donnees.reglages.jours_avant = delai;
+                            self.delai_texte = delai.to_string();
                             self.enregistrer();
                         }
                     }
                 });
+
+                ui.add_space(12.0);
+                ui.label(
+                    RichText::new("Ou indiquez le délai que vous voulez :")
+                        .size(13.0)
+                        .color(theme::TEXTE_DOUX),
+                );
+                let mut valider = false;
+                ui.horizontal(|ui| {
+                    let reponse = ui.add_sized(
+                        [110.0, 44.0],
+                        egui::TextEdit::singleline(&mut self.delai_texte)
+                            .hint_text("12")
+                            .font(egui::FontId::proportional(16.0)),
+                    );
+                    if reponse.lost_focus() {
+                        valider = true;
+                    }
+                    ui.label(RichText::new("jours").size(14.0).color(theme::TEXTE_DOUX));
+                });
+                ui.label(
+                    RichText::new("De 1 à 365 jours. Validez avec la touche Entrée.")
+                        .size(12.0)
+                        .color(theme::TEXTE_DOUX),
+                );
+
+                if valider {
+                    match self.delai_texte.trim().parse::<u16>() {
+                        Ok(valeur) if (1..=365).contains(&valeur) => {
+                            self.donnees.reglages.jours_avant = valeur;
+                            self.delai_texte = valeur.to_string();
+                            self.enregistrer();
+                        }
+                        _ => {
+                            self.delai_texte = self.donnees.reglages.jours_avant.to_string();
+                        }
+                    }
+                }
             });
         });
 

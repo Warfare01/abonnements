@@ -11,8 +11,8 @@ pub const FICHIER: &str = "abonnements.json";
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Reglages {
     pub rappels_actifs: bool,
-    /// 1, 3 ou 7 jours avant le renouvellement.
-    pub jours_avant: u8,
+    /// Nombre de jours avant le renouvellement (1 à 365).
+    pub jours_avant: u16,
 }
 
 impl Default for Reglages {
@@ -53,9 +53,7 @@ impl Donnees {
 
     /// Après lecture, on remet les réglages dans une plage valide.
     pub fn corriger(&mut self) {
-        if !matches!(self.reglages.jours_avant, 1 | 3 | 7) {
-            self.reglages.jours_avant = 3;
-        }
+        self.reglages.jours_avant = self.reglages.jours_avant.clamp(1, 365);
         if self.prochain_id == 0 {
             self.prochain_id = 1;
         }
