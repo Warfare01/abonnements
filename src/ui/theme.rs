@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use eframe::egui::{self, Color32, FontFamily, FontId, Rounding, Stroke, TextStyle};
+use eframe::egui::{self, Color32, FontFamily, FontId, CornerRadius, Stroke, TextStyle};
 
 use crate::model::Categorie;
 
@@ -47,8 +47,8 @@ fn visuels_sombres() -> egui::Visuals {
     v.extreme_bg_color = Color32::from_rgb(0x15, 0x19, 0x20);
     v.faint_bg_color = CARTE2;
     v.window_stroke = Stroke::new(1.0_f32, BORDURE);
-    v.window_rounding = Rounding::same(18.0);
-    v.menu_rounding = Rounding::same(14.0);
+    v.window_corner_radius = CornerRadius::same(18);
+    v.menu_corner_radius = CornerRadius::same(14);
     v.hyperlink_color = ACCENT;
     v.selection.bg_fill = ACCENT.gamma_multiply(0.55);
     v.selection.stroke = Stroke::new(1.0_f32, Color32::WHITE);
@@ -60,7 +60,7 @@ fn visuels_sombres() -> egui::Visuals {
         &mut v.widgets.active,
         &mut v.widgets.open,
     ] {
-        widget.rounding = Rounding::same(12.0);
+        widget.corner_radius = CornerRadius::same(12);
     }
     v.widgets.noninteractive.bg_stroke = Stroke::new(1.0_f32, BORDURE);
     v.widgets.noninteractive.fg_stroke = Stroke::new(1.0_f32, TEXTE);

@@ -1,6 +1,6 @@
 //! Écran de détail : toutes les informations, puis modification ou suppression.
 
-use eframe::egui::{self, Align, Layout, RichText, Rounding, Stroke};
+use eframe::egui::{self, Align, Layout, RichText, CornerRadius, Stroke};
 use egui::{Color32, Vec2};
 
 use super::theme;
@@ -30,7 +30,7 @@ impl App {
             ui.horizontal(|ui| {
                 let (rect, _) = ui.allocate_exact_size(Vec2::splat(40.0), egui::Sense::hover());
                 ui.painter()
-                    .rect_filled(rect, Rounding::same(13.0), couleur_categorie.gamma_multiply(0.22));
+                    .rect_filled(rect, CornerRadius::same(13), couleur_categorie.gamma_multiply(0.22));
                 ui.painter().text(
                     rect.center(),
                     egui::Align2::CENTER_CENTER,

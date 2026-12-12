@@ -1,7 +1,7 @@
 //! Écran d'accueil : résumé, liste triée par date, message si la liste est vide.
 
 use chrono::NaiveDate;
-use eframe::egui::{self, Align, Layout, RichText, Rounding, Stroke};
+use eframe::egui::{self, Align, Layout, RichText, CornerRadius, Stroke};
 use egui::{Color32, Margin, Vec2};
 
 use super::theme;
@@ -75,11 +75,11 @@ fn tuile(
     taille_valeur: f32,
 ) {
     ui.allocate_ui(Vec2::new(largeur, 0.0), |ui| {
-        egui::Frame::none()
+        egui::Frame::new()
             .fill(theme::CARTE)
             .stroke(Stroke::new(1.0_f32, theme::BORDURE))
-            .rounding(Rounding::same(16.0))
-            .inner_margin(Margin::symmetric(12.0, 12.0))
+            .corner_radius(CornerRadius::same(16))
+            .inner_margin(Margin::symmetric(12, 12))
             .show(ui, |ui| {
                 ui.set_width(largeur - 24.0);
                 ui.label(
@@ -103,11 +103,11 @@ fn carte_abonnement(ui: &mut egui::Ui, abonnement: &Abonnement, aujourd_hui: Nai
     let couleur = theme::couleur_urgence(jours);
     let pleine_largeur = ui.available_width();
 
-    let reponse = egui::Frame::none()
+    let reponse = egui::Frame::new()
         .fill(theme::CARTE)
         .stroke(Stroke::new(1.0_f32, theme::BORDURE))
-        .rounding(Rounding::same(18.0))
-        .inner_margin(Margin::symmetric(16.0, 14.0))
+        .corner_radius(CornerRadius::same(18))
+        .inner_margin(Margin::symmetric(16, 14))
         .show(ui, |ui| {
             ui.set_width((pleine_largeur - 32.0).max(60.0));
             ui.horizontal(|ui| {
@@ -161,7 +161,7 @@ fn carte_abonnement(ui: &mut egui::Ui, abonnement: &Abonnement, aujourd_hui: Nai
         egui::pos2(reponse.rect.left(), reponse.rect.top() + 14.0),
         egui::pos2(reponse.rect.left() + 4.0, reponse.rect.bottom() - 14.0),
     );
-    ui.painter().rect_filled(barre, Rounding::same(2.0), couleur);
+    ui.painter().rect_filled(barre, CornerRadius::same(2), couleur);
 
     let interaction = ui.interact(
         reponse.rect,
@@ -171,8 +171,9 @@ fn carte_abonnement(ui: &mut egui::Ui, abonnement: &Abonnement, aujourd_hui: Nai
     if interaction.hovered() {
         ui.painter().rect_stroke(
             reponse.rect,
-            Rounding::same(18.0),
+            CornerRadius::same(18),
             Stroke::new(1.0_f32, theme::ACCENT.gamma_multiply(0.7)),
+            egui::StrokeKind::Inside,
         );
         ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
     }
@@ -182,7 +183,7 @@ fn carte_abonnement(ui: &mut egui::Ui, abonnement: &Abonnement, aujourd_hui: Nai
 fn pastille_categorie(ui: &mut egui::Ui, abonnement: &Abonnement) {
     let couleur = theme::couleur_categorie(abonnement.categorie);
     let (rect, _) = ui.allocate_exact_size(Vec2::splat(34.0), egui::Sense::hover());
-    ui.painter().rect_filled(rect, Rounding::same(11.0), couleur.gamma_multiply(0.22));
+    ui.painter().rect_filled(rect, CornerRadius::same(11), couleur.gamma_multiply(0.22));
     ui.painter().text(
         rect.center(),
         egui::Align2::CENTER_CENTER,

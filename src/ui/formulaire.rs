@@ -1,7 +1,7 @@
 //! Écran d'ajout et de modification, avec vérification des champs.
 
 use chrono::{Datelike, NaiveDate};
-use eframe::egui::{self, RichText, Rounding, Stroke};
+use eframe::egui::{self, RichText, CornerRadius, Stroke};
 use egui::{Color32, Margin, Vec2};
 
 use super::theme;
@@ -180,7 +180,7 @@ impl App {
                     )
                     .fill(if choisi { theme::ACCENT } else { theme::CARTE2 })
                     .stroke(Stroke::new(1.0_f32, theme::BORDURE))
-                    .rounding(Rounding::same(12.0));
+                    .corner_radius(CornerRadius::same(12));
                     if ui.add_sized([demie, 42.0], bouton).clicked() {
                         form.periodicite = periodicite;
                     }
@@ -220,7 +220,7 @@ impl App {
                         1.0_f32,
                         if choisi { couleur } else { theme::BORDURE },
                     ))
-                    .rounding(Rounding::same(999.0))
+                    .corner_radius(CornerRadius::same(255))
                     .min_size(Vec2::new(96.0, 40.0));
                     if ui.add(bouton).clicked() {
                         form.categorie = categorie;
@@ -230,11 +230,11 @@ impl App {
 
             if !form.erreurs.is_empty() {
                 ui.add_space(10.0);
-                egui::Frame::none()
+                egui::Frame::new()
                     .fill(theme::ROUGE.gamma_multiply(0.16))
                     .stroke(Stroke::new(1.0_f32, theme::ROUGE.gamma_multiply(0.6)))
-                    .rounding(Rounding::same(14.0))
-                    .inner_margin(Margin::symmetric(14.0, 12.0))
+                    .corner_radius(CornerRadius::same(14))
+                    .inner_margin(Margin::symmetric(14, 12))
                     .show(ui, |ui| {
                         ui.set_width(ui.available_width());
                         ui.label(

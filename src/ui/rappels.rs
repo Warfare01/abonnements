@@ -1,7 +1,7 @@
 //! Écran des rappels : interrupteur, délai avant le renouvellement, liste prévue.
 
 use chrono::NaiveDate;
-use eframe::egui::{self, Align, Layout, RichText, Rounding, Stroke};
+use eframe::egui::{self, Align, Layout, RichText, CornerRadius, Stroke};
 use egui::{Color32, Margin, Vec2};
 
 use super::theme;
@@ -88,7 +88,7 @@ impl App {
                         )
                         .fill(if choisi { theme::ACCENT } else { theme::CARTE2 })
                         .stroke(Stroke::new(1.0_f32, theme::BORDURE))
-                        .rounding(Rounding::same(12.0));
+                        .corner_radius(CornerRadius::same(12));
                         if ui.add_sized([largeur, 42.0], bouton).clicked() && !choisi {
                             jours_avant = delai;
                             self.donnees.reglages.jours_avant = delai;
@@ -141,11 +141,11 @@ impl App {
         ui.add_space(12.0);
 
         if self.notifs_disponibles && self.notifs_bloquees {
-            egui::Frame::none()
+            egui::Frame::new()
                 .fill(theme::ROUGE.gamma_multiply(0.16))
                 .stroke(Stroke::new(1.0_f32, theme::ROUGE.gamma_multiply(0.6)))
-                .rounding(Rounding::same(16.0))
-                .inner_margin(Margin::symmetric(14.0, 12.0))
+                .corner_radius(CornerRadius::same(16))
+                .inner_margin(Margin::symmetric(14, 12))
                 .show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     ui.label(
@@ -279,7 +279,7 @@ fn interrupteur(ui: &mut egui::Ui, actif: &mut bool) -> egui::Response {
     }
     let animation = ui.ctx().animate_bool(reponse.id, *actif);
     let fond = melange(theme::CARTE2, theme::VERT, animation);
-    ui.painter().rect_filled(rect, Rounding::same(999.0), fond);
+    ui.painter().rect_filled(rect, CornerRadius::same(255), fond);
     let rayon = rect.height() * 0.5;
     let centre_x = rect.left() + rayon + (rect.width() - 2.0 * rayon) * animation;
     ui.painter().circle_filled(

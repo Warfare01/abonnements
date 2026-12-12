@@ -10,7 +10,7 @@ mod rappels;
 use std::path::PathBuf;
 
 use chrono::NaiveDate;
-use eframe::egui::{self, Align, Align2, Layout, RichText, Rounding, Stroke};
+use eframe::egui::{self, Align, Align2, Layout, RichText, CornerRadius, Stroke};
 use egui::{Color32, Margin, Response, Vec2};
 
 use crate::calc;
@@ -164,17 +164,20 @@ impl eframe::App for App {
         self.tick(ctx);
 
         let largeur_fenetre = ctx.screen_rect().width();
-        let marge = if largeur_fenetre > 760.0 { 24.0 } else { 16.0 };
+        let marge = if largeur_fenetre > 760.0 { 24 } else { 16 };
+        let haut = (12.0 + self.marge_haut) as i8;
+        let pied = (14.0 + self.marge_bas) as i8;
+        let bas = (8.0 + self.marge_bas) as i8;
 
         egui::TopBottomPanel::top("entete")
             .frame(
-                egui::Frame::none()
+                egui::Frame::new()
                     .fill(theme::FOND)
                     .inner_margin(Margin {
                         left: marge,
                         right: marge,
-                        top: 12.0 + self.marge_haut,
-                        bottom: 6.0,
+                        top: haut,
+                        bottom: 6,
                     }),
             )
             .show(ctx, |ui| self.entete(ui));
@@ -182,13 +185,13 @@ impl eframe::App for App {
         if self.ecran == Ecran::Accueil {
             egui::TopBottomPanel::bottom("pied")
                 .frame(
-                    egui::Frame::none()
+                    egui::Frame::new()
                         .fill(theme::FOND)
                         .inner_margin(Margin {
                             left: marge,
                             right: marge,
-                            top: 8.0,
-                            bottom: 14.0 + self.marge_bas,
+                            top: 8,
+                            bottom: pied,
                         }),
                 )
                 .show(ctx, |ui| {
@@ -203,13 +206,13 @@ impl eframe::App for App {
         let ecran = self.ecran;
         egui::CentralPanel::default()
             .frame(
-                egui::Frame::none()
+                egui::Frame::new()
                     .fill(theme::FOND)
                     .inner_margin(Margin {
                         left: marge,
                         right: marge,
-                        top: 4.0,
-                        bottom: 8.0 + self.marge_bas,
+                        top: 4,
+                        bottom: bas,
                     }),
             )
             .show(ctx, |ui| {
@@ -285,11 +288,11 @@ impl App {
             return;
         };
         let mut fermer = false;
-        egui::Frame::none()
+        egui::Frame::new()
             .fill(theme::ROUGE.gamma_multiply(0.16))
             .stroke(Stroke::new(1.0_f32, theme::ROUGE.gamma_multiply(0.6)))
-            .rounding(Rounding::same(14.0))
-            .inner_margin(Margin::symmetric(14.0, 12.0))
+            .corner_radius(CornerRadius::same(14))
+            .inner_margin(Margin::symmetric(14, 12))
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 ui.horizontal(|ui| {
@@ -325,10 +328,10 @@ impl App {
             .anchor(Align2::CENTER_TOP, [0.0, 14.0 + self.marge_haut])
             .order(egui::Order::Foreground)
             .show(ctx, |ui| {
-                egui::Frame::none()
+                egui::Frame::new()
                     .fill(theme::VERT)
-                    .rounding(Rounding::same(12.0))
-                    .inner_margin(Margin::symmetric(16.0, 10.0))
+                    .corner_radius(CornerRadius::same(12))
+                    .inner_margin(Margin::symmetric(16, 10))
                     .show(ui, |ui| {
                         ui.label(
                             RichText::new(message)
@@ -421,7 +424,7 @@ pub fn bouton_principal(ui: &mut egui::Ui, texte: &str) -> bool {
                 .color(Color32::WHITE),
         )
         .fill(theme::ACCENT)
-        .rounding(Rounding::same(14.0)),
+        .corner_radius(CornerRadius::same(14)),
     )
     .clicked()
 }
@@ -433,7 +436,7 @@ pub fn bouton_secondaire(ui: &mut egui::Ui, texte: &str) -> bool {
         egui::Button::new(RichText::new(texte).size(16.0).color(theme::TEXTE))
             .fill(theme::CARTE2)
             .stroke(Stroke::new(1.0_f32, theme::BORDURE))
-            .rounding(Rounding::same(14.0)),
+            .corner_radius(CornerRadius::same(14)),
     )
     .clicked()
 }
@@ -449,7 +452,7 @@ pub fn bouton_danger(ui: &mut egui::Ui, texte: &str) -> bool {
                 .color(Color32::WHITE),
         )
         .fill(theme::ROUGE)
-        .rounding(Rounding::same(14.0)),
+        .corner_radius(CornerRadius::same(14)),
     )
     .clicked()
 }
@@ -459,7 +462,7 @@ pub fn bouton_petit(ui: &mut egui::Ui, texte: &str) -> bool {
         egui::Button::new(RichText::new(texte).size(14.0).color(theme::TEXTE))
             .fill(theme::CARTE2)
             .stroke(Stroke::new(1.0_f32, theme::BORDURE))
-            .rounding(Rounding::same(999.0))
+            .corner_radius(CornerRadius::same(255))
             .min_size(Vec2::new(74.0, 38.0)),
     )
     .clicked()
@@ -475,7 +478,7 @@ pub fn pastille(ui: &mut egui::Ui, texte: &str, couleur: Color32) -> Response {
     let (rect, reponse) = ui.allocate_exact_size(taille, egui::Sense::hover());
     if ui.is_rect_visible(rect) {
         ui.painter()
-            .rect_filled(rect, Rounding::same(999.0), couleur.gamma_multiply(0.18));
+            .rect_filled(rect, CornerRadius::same(255), couleur.gamma_multiply(0.18));
         let position = rect.center() - galerie.size() * 0.5;
         ui.painter().galley(position, galerie, couleur);
     }
@@ -484,11 +487,11 @@ pub fn pastille(ui: &mut egui::Ui, texte: &str, couleur: Color32) -> Response {
 
 /// Carte sombre arrondie, base de tous les blocs de l'interface.
 pub fn carte(ui: &mut egui::Ui, ajout: impl FnOnce(&mut egui::Ui)) {
-    egui::Frame::none()
+    egui::Frame::new()
         .fill(theme::CARTE)
         .stroke(Stroke::new(1.0_f32, theme::BORDURE))
-        .rounding(Rounding::same(18.0))
-        .inner_margin(Margin::symmetric(16.0, 14.0))
+        .corner_radius(CornerRadius::same(18))
+        .inner_margin(Margin::symmetric(16, 14))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
             ajout(ui);

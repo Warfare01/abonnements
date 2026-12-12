@@ -1,6 +1,6 @@
 [package]
 name = "abonnements"
-version = "2.0.0"
+version = "3.0.0"
 edition = "2021"
 description = "Gestion d'abonnements, hors ligne, en français"
 
@@ -14,8 +14,14 @@ path = "src/main.rs"
 
 [dependencies]
 # Interface graphique : même code pour Android et pour le PC.
-eframe = { version = "0.30", features = ["android-native-activity"] }
-egui = "0.30"
+eframe = { version = "0.32", default-features = false, features = [
+    "android-native-activity",
+    "default_fonts",
+    "glow",
+    "wayland",
+    "x11",
+] }
+egui = "0.32"
 # Dates, calculs de renouvellement, formats français.
 chrono = { version = "0.4", features = ["serde"] }
 # Sauvegarde locale au format JSON.
