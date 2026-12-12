@@ -21,7 +21,7 @@ Télécharger les fichiers sur la page des versions : https://github.com/Warfare
 
 ### Téléphone Android
 
-1. Copier `Abonnements-1.0-Android.apk` sur le téléphone.
+1. Copier `Abonnements-2.0-Android.apk` sur le téléphone.
 2. Toucher le fichier pour l'installer.
 3. Autoriser l'installation depuis cette source si Android le demande.
 4. Ouvrir l'application, puis écran « Rappels » : activer les rappels et autoriser les notifications.
@@ -30,7 +30,7 @@ Configuration : Android 7.0 (API 24) ou plus récent, processeurs arm64 et armv7
 
 ### PC Windows
 
-1. Télécharger `Abonnements-1.0-Installateur.exe`.
+1. Télécharger `Abonnements-2.0-Installateur.exe`.
 2. Double-cliquer dessus, puis suivre les trois écrans de l'installateur en français.
 3. Lancer « Abonnements » depuis le menu Démarrer ou le Bureau.
 
@@ -57,7 +57,7 @@ bash scripts/construire-installateur.sh
 ```
 
 Le script compile le programme PC, puis empaquette l'installateur avec Inno Setup.
-Sortie : `dist/Abonnements-1.0-Installateur.exe`.
+Sortie : `dist/Abonnements-2.0-Installateur.exe`.
 Le compilateur Inno Setup doit être présent ; le script indique son chemin s'il manque.
 
 ### APK Android
