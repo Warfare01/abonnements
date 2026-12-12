@@ -52,6 +52,13 @@ pub fn lancer_pc() -> eframe::Result<()> {
     )
 }
 
+/// Prépare les appels Java, sur le fil principal, pendant `Activity.onCreate`.
+#[cfg(target_os = "android")]
+#[no_mangle]
+pub fn android_on_create(state: &android_activity::OnCreateState<'_>) {
+    notify::preparer(state);
+}
+
 /// Point d'entrée Android (appelé par la bibliothèque native).
 #[cfg(target_os = "android")]
 #[no_mangle]

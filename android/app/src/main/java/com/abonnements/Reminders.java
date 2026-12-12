@@ -33,6 +33,9 @@ public final class Reminders {
     private static Context contexte;
     private static Activity activite;
     private static String identifiantEnAttente;
+    /** Hauteur des barres système, en pixels, mise à jour par Android. */
+    private static int insetHaut;
+    private static int insetBas;
 
     private Reminders() {
     }
@@ -41,8 +44,40 @@ public final class Reminders {
         contexte = context.getApplicationContext();
         if (context instanceof Activity) {
             activite = (Activity) context;
+            installerInsets((Activity) context);
         }
         creerCanal(contexte);
+    }
+
+    /** Android transmet les barres système à cette vue : on garde leurs hauteurs. */
+    private static void installerInsets(Activity activiteLocale) {
+        try {
+            android.view.View vue = activiteLocale.getWindow().getDecorView();
+            vue.setOnApplyWindowInsetsListener((v, barres) -> {
+                enregistrerInsets(barres);
+                return barres;
+            });
+            vue.requestApplyInsets();
+        } catch (Exception ignore) {
+            // Sans barres système, les marges restent à zéro.
+        }
+    }
+
+    private static void enregistrerInsets(android.view.WindowInsets barres) {
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets marges = barres.getInsets(
+                        android.view.WindowInsets.Type.systemBars()
+                                | android.view.WindowInsets.Type.displayCutout());
+                insetHaut = marges.top;
+                insetBas = marges.bottom;
+            } else {
+                insetHaut = barres.getSystemWindowInsetTop();
+                insetBas = barres.getSystemWindowInsetBottom();
+            }
+        } catch (Exception ignore) {
+            // Valeurs précédentes conservées.
+        }
     }
 
     static void setPendingId(String id) {
@@ -163,6 +198,30 @@ public final class Reminders {
         } catch (Exception ignore) {
             // Rien d'autre à proposer.
         }
+    }
+
+    /**
+     * Hauteur des barres système (état et navigation), en pixels : {haut, bas}.
+     * L'interface dessinée en Rust s'en sert pour ne pas passer dessous.
+     */
+    public static int[] insets() {
+        if (insetHaut == 0 && insetBas == 0) {
+            Activity activiteLocale = activite;
+            if (activiteLocale != null) {
+                try {
+                    android.view.WindowInsets barres = activiteLocale.getWindow()
+                            .getDecorView()
+                            .getRootWindowInsets();
+                    if (barres != null) {
+                        enregistrerInsets(barres);
+                    }
+                    activiteLocale.getWindow().getDecorView().requestApplyInsets();
+                } catch (Exception ignore) {
+                    // Rien de mieux à proposer.
+                }
+            }
+        }
+        return new int[] {insetHaut, insetBas};
     }
 
     // ------------------------------------------------------------------

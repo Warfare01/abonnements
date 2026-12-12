@@ -43,6 +43,9 @@ pub struct App {
     pub notifs_disponibles: bool,
     /// Nombre de jours saisi dans le champ libre de l'écran Rappels.
     pub delai_texte: String,
+    /// Hauteur des barres système (téléphone), en points.
+    pub marge_haut: f32,
+    pub marge_bas: f32,
     derniere_verif: f64,
 }
 
@@ -71,6 +74,8 @@ impl App {
             notifs_bloquees: notify::bloquees(),
             notifs_disponibles: notify::disponibles(),
             delai_texte,
+            marge_haut: 0.0,
+            marge_bas: 0.0,
             derniere_verif: 0.0,
         };
 
@@ -138,6 +143,12 @@ impl App {
         if self.notifs_disponibles {
             self.notifs_bloquees = notify::bloquees();
         }
+
+        // Barres système du téléphone : l'interface ne doit pas passer dessous.
+        let (haut, bas) = notify::insets();
+        let echelle = ctx.pixels_per_point().max(0.1);
+        self.marge_haut = haut / echelle;
+        self.marge_bas = bas / echelle;
         if let Some(id) = notify::id_depuis_notification() {
             if self.donnees.abonnements.iter().any(|a| a.id == id) {
                 self.ecran = Ecran::Detail(id);
@@ -162,7 +173,7 @@ impl eframe::App for App {
                     .inner_margin(Margin {
                         left: marge,
                         right: marge,
-                        top: 12.0,
+                        top: 12.0 + self.marge_haut,
                         bottom: 6.0,
                     }),
             )
@@ -177,7 +188,7 @@ impl eframe::App for App {
                             left: marge,
                             right: marge,
                             top: 8.0,
-                            bottom: 14.0,
+                            bottom: 14.0 + self.marge_bas,
                         }),
                 )
                 .show(ctx, |ui| {
@@ -198,7 +209,7 @@ impl eframe::App for App {
                         left: marge,
                         right: marge,
                         top: 4.0,
-                        bottom: 8.0,
+                        bottom: 8.0 + self.marge_bas,
                     }),
             )
             .show(ctx, |ui| {
@@ -311,7 +322,7 @@ impl App {
             return;
         }
         egui::Area::new(egui::Id::new("bandeau_message"))
-            .anchor(Align2::CENTER_TOP, [0.0, 14.0])
+            .anchor(Align2::CENTER_TOP, [0.0, 14.0 + self.marge_haut])
             .order(egui::Order::Foreground)
             .show(ctx, |ui| {
                 egui::Frame::none()
