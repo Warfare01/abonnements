@@ -74,9 +74,11 @@ impl App {
                         .color(theme::TEXTE_DOUX),
                 );
                 ui.add_space(8.0);
+                // Sur un téléphone, deux boutons par ligne : plus grands et plus faciles à toucher.
+                let colonnes = if ui.available_width() >= 360.0 { 4.0 } else { 2.0 };
+                let largeur = ((ui.available_width() - (colonnes - 1.0) * 8.0) / colonnes).max(70.0);
                 ui.horizontal_wrapped(|ui| {
                     ui.spacing_mut().item_spacing = Vec2::new(8.0, 8.0);
-                    let largeur = ((ui.available_width() - 24.0) / 4.0).max(70.0);
                     for delai in DELAIS {
                         let choisi = jours_avant == delai;
                         let bouton = egui::Button::new(
@@ -89,7 +91,7 @@ impl App {
                         .fill(if choisi { theme::ACCENT } else { theme::CARTE2 })
                         .stroke(Stroke::new(1.0_f32, theme::BORDURE))
                         .corner_radius(CornerRadius::same(12));
-                        if ui.add_sized([largeur, 42.0], bouton).clicked() && !choisi {
+                        if ui.add_sized([largeur, 46.0], bouton).clicked() && !choisi {
                             jours_avant = delai;
                             self.donnees.reglages.jours_avant = delai;
                             self.delai_texte = delai.to_string();

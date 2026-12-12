@@ -17,7 +17,7 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|density|uiMode|screenLayout"
-            android:screenOrientation="fullSensor"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.Abonnements">
             <meta-data android:name="android.app.lib_name" android:value="abonnements" />
             <intent-filter>

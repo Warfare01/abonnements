@@ -164,7 +164,13 @@ impl eframe::App for App {
         self.tick(ctx);
 
         let largeur_fenetre = ctx.screen_rect().width();
-        let marge = if largeur_fenetre > 760.0 { 24 } else { 16 };
+        let marge = if largeur_fenetre > 760.0 {
+            24
+        } else if largeur_fenetre < 380.0 {
+            14
+        } else {
+            16
+        };
         let haut = (12.0 + self.marge_haut) as i8;
         let pied = (14.0 + self.marge_bas) as i8;
         let bas = (8.0 + self.marge_bas) as i8;
@@ -242,10 +248,11 @@ impl App {
         cadre(ui, |ui| {
             if ecran == Ecran::Accueil {
                 ui.horizontal(|ui| {
+                    let taille_titre = if ui.available_width() < 340.0 { 22.0 } else { 25.0 };
                     ui.vertical(|ui| {
                         ui.label(
                             RichText::new("Mes abonnements")
-                                .size(25.0)
+                                .size(taille_titre)
                                 .strong()
                                 .color(theme::TEXTE),
                         );
@@ -278,7 +285,13 @@ impl App {
                     Ecran::Rappels => "Rappels",
                     Ecran::Accueil => "",
                 };
-                ui.label(RichText::new(titre).size(25.0).strong().color(theme::TEXTE));
+                let taille_titre = if ui.available_width() < 340.0 { 22.0 } else { 25.0 };
+                ui.label(
+                    RichText::new(titre)
+                        .size(taille_titre)
+                        .strong()
+                        .color(theme::TEXTE),
+                );
             }
         });
     }

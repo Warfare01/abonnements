@@ -47,8 +47,9 @@ impl App {
 
         let disponible = ui.available_width();
         let espace = 8.0;
-        let largeur = (((disponible - 2.0 * espace) / 3.0) - 2.0).max(90.0);
-        let taille_valeur = if disponible < 380.0 { 16.0 } else { 19.0 };
+        // Trois tuiles de largeur fixe : sur un téléphone, la dernière doit rester dans l'écran.
+        let largeur = ((disponible - 2.0 * espace) / 3.0 - 1.0).max(72.0);
+        let taille_valeur = if disponible < 380.0 { 15.0 } else { 19.0 };
 
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = espace;
@@ -74,28 +75,23 @@ fn tuile(
     couleur: Color32,
     taille_valeur: f32,
 ) {
-    ui.allocate_ui(Vec2::new(largeur, 0.0), |ui| {
-        egui::Frame::new()
-            .fill(theme::CARTE)
-            .stroke(Stroke::new(1.0_f32, theme::BORDURE))
-            .corner_radius(CornerRadius::same(16))
-            .inner_margin(Margin::symmetric(12, 12))
-            .show(ui, |ui| {
-                ui.set_width(largeur - 24.0);
-                ui.label(
-                    RichText::new(etiquette)
-                        .size(12.0)
-                        .color(theme::TEXTE_DOUX),
-                );
-                ui.add_space(2.0);
-                ui.label(
-                    RichText::new(valeur)
-                        .size(taille_valeur)
-                        .strong()
-                        .color(couleur),
-                );
-            });
-    });
+    let interieur = (largeur - 20.0).max(24.0);
+    egui::Frame::new()
+        .fill(theme::CARTE)
+        .stroke(Stroke::new(1.0_f32, theme::BORDURE))
+        .corner_radius(CornerRadius::same(16))
+        .inner_margin(Margin::symmetric(10, 10))
+        .show(ui, |ui| {
+            ui.set_width(interieur);
+            ui.label(RichText::new(etiquette).size(11.5).color(theme::TEXTE_DOUX));
+            ui.add_space(2.0);
+            ui.label(
+                RichText::new(valeur)
+                    .size(taille_valeur)
+                    .strong()
+                    .color(couleur),
+            );
+        });
 }
 
 fn carte_abonnement(ui: &mut egui::Ui, abonnement: &Abonnement, aujourd_hui: NaiveDate) -> egui::Response {
@@ -114,36 +110,46 @@ fn carte_abonnement(ui: &mut egui::Ui, abonnement: &Abonnement, aujourd_hui: Nai
                 pastille_categorie(ui, abonnement);
                 ui.add_space(10.0);
                 ui.vertical(|ui| {
-                    ui.label(
-                        RichText::new(&abonnement.nom)
-                            .size(17.5)
-                            .strong()
-                            .color(theme::TEXTE),
+                    // Un nom long est coupé par « … » : il ne pousse plus la carte hors de l'écran.
+                    ui.add(
+                        egui::Label::new(
+                            RichText::new(&abonnement.nom)
+                                .size(17.5)
+                                .strong()
+                                .color(theme::TEXTE),
+                        )
+                        .truncate(),
                     );
-                    ui.label(
-                        RichText::new(format!(
-                            "{} {}",
-                            calc::euros(abonnement.prix_cents),
-                            abonnement.periodicite.court()
-                        ))
-                        .size(13.5)
-                        .color(theme::TEXTE_DOUX),
-                    );
-                });
-                ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
-                    pastille(ui, &calc::texte_jours(jours), couleur);
+                    ui.add_space(2.0);
+                    ui.horizontal(|ui| {
+                        ui.label(
+                            RichText::new(format!(
+                                "{} {}",
+                                calc::euros(abonnement.prix_cents),
+                                abonnement.periodicite.court()
+                            ))
+                            .size(13.5)
+                            .color(theme::TEXTE_DOUX),
+                        );
+                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                            pastille(ui, &calc::texte_jours(jours), couleur);
+                        });
+                    });
                 });
             });
 
             ui.add_space(10.0);
             ui.horizontal(|ui| {
-                ui.label(
-                    RichText::new(format!(
-                        "Renouvellement le {}",
-                        calc::date_longue(abonnement.prochaine)
-                    ))
-                    .size(13.5)
-                    .color(theme::TEXTE),
+                ui.add(
+                    egui::Label::new(
+                        RichText::new(format!(
+                            "Renouvellement le {}",
+                            calc::date_longue(abonnement.prochaine)
+                        ))
+                        .size(13.0)
+                        .color(theme::TEXTE),
+                    )
+                    .truncate(),
                 );
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     ui.label(

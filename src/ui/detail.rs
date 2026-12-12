@@ -40,11 +40,14 @@ impl App {
                 );
                 ui.add_space(2.0);
                 ui.vertical(|ui| {
-                    ui.label(
-                        RichText::new(&abonnement.nom)
-                            .size(21.0)
-                            .strong()
-                            .color(theme::TEXTE),
+                    ui.add(
+                        egui::Label::new(
+                            RichText::new(&abonnement.nom)
+                                .size(21.0)
+                                .strong()
+                                .color(theme::TEXTE),
+                        )
+                        .truncate(),
                     );
                     ui.label(
                         RichText::new(abonnement.categorie.libelle())
