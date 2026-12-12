@@ -1,9 +1,9 @@
 ; Installateur Windows de l'application Abonnements.
 ; Compilation : scripts/construire-installateur.sh
-; Résultat : dist/Abonnements-4.0-Installateur.exe
+; Résultat : dist/Abonnements-4.0.1-Installateur.exe
 
 #define NomApp "Abonnements"
-#define Version "4.0"
+#define Version "4.0.1"
 #define Editeur "Warfare01"
 
 [Setup]
@@ -18,7 +18,7 @@ DisableProgramGroupPage=yes
 ; Installation pour l'utilisateur courant : aucun droit administrateur.
 PrivilegesRequired=lowest
 OutputDir=..\dist
-OutputBaseFilename=Abonnements-4.0-Installateur
+OutputBaseFilename=Abonnements-4.0.1-Installateur
 SetupIconFile=..\assets\icone.ico
 UninstallDisplayIcon={app}\Abonnements.exe
 UninstallDisplayName={#NomApp}

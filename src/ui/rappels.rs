@@ -235,29 +235,23 @@ impl App {
 
         for (jour_rappel, nom, prix, prochaine) in lignes {
             carte(ui, |ui| {
-                ui.horizontal(|ui| {
-                    ui.vertical(|ui| {
-                        ui.label(
-                            RichText::new(format!("Rappel le {}", calc::date_longue(jour_rappel)))
-                                .size(14.5)
-                                .strong()
-                                .color(theme::TEXTE),
-                        );
-                        ui.label(
-                            RichText::new(format!(
-                                "{nom} · {}, renouvellement le {}",
-                                calc::euros(prix),
-                                calc::date_courte(prochaine)
-                            ))
-                            .size(12.5)
-                            .color(theme::TEXTE_DOUX),
-                        );
-                    });
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        let jours = calc::jours_restants(jour_rappel, self.aujourd_hui);
-                        super::pastille(ui, &calc::texte_jours(jours), theme::ACCENT);
-                    });
-                });
+                let jours = calc::jours_restants(jour_rappel, self.aujourd_hui);
+                // La couleur du titre remplace la pastille : plus de texte qui passe dessous.
+                ui.label(
+                    RichText::new(format!("Rappel le {}", calc::date_longue(jour_rappel)))
+                        .size(14.5)
+                        .strong()
+                        .color(theme::couleur_urgence(jours)),
+                );
+                ui.label(
+                    RichText::new(format!(
+                        "{nom} · {}, renouvellement le {}",
+                        calc::euros(prix),
+                        calc::date_courte(prochaine)
+                    ))
+                    .size(12.5)
+                    .color(theme::TEXTE_DOUX),
+                );
             });
             ui.add_space(8.0);
         }

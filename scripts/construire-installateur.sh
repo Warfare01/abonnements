@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Construit l'installateur Windows : programme PC puis empaquetage Inno Setup.
-# Sortie : dist/Abonnements-4.0-Installateur.exe
+# Sortie : dist/Abonnements-4.0.1-Installateur.exe
 set -euo pipefail
 
 RACINE="$(cd "$(dirname "$0")/.." && pwd)"
@@ -30,4 +30,4 @@ echo "3/3 Empaquetage de l'installateur…"
 cd installateur
 "$ISCC" abonnements.iss
 
-ls -lh "$RACINE/dist/Abonnements-4.0-Installateur.exe"
+ls -lh "$RACINE/dist/Abonnements-4.0.1-Installateur.exe"
