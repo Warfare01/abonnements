@@ -158,20 +158,16 @@ mod plateforme_android {
     }
 
     /// Hauteur des barres système Android, en pixels : (haut, bas).
+    /// Java renvoie un seul entier long : aucun tableau n'est créé à chaque appel.
     pub fn insets() -> (f32, f32) {
         avec_env(|env, classe| {
-            let tableau = env
-                .call_static_method(classe, "insets", "()[I", &[])?
-                .l()?;
-            if tableau.is_null() {
-                return Ok((0, 0));
-            }
-            let tableau = jni::objects::JIntArray::from(tableau);
-            let mut valeurs = [0i32; 2];
-            env.get_int_array_region(&tableau, 0, &mut valeurs)?;
-            Ok((valeurs[0], valeurs[1]))
+            let valeur = env
+                .call_static_method(classe, "insets", "()J", &[])?
+                .j()?;
+            let haut = ((valeur >> 32) as i32).max(0) as f32;
+            let bas = (valeur as u32 as i32).max(0) as f32;
+            Ok((haut, bas))
         })
-        .map(|(haut, bas)| (haut.max(0) as f32, bas.max(0) as f32))
         .unwrap_or((0.0, 0.0))
     }
 

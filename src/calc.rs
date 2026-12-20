@@ -27,7 +27,7 @@ pub fn aujourd_hui() -> NaiveDate {
 /// « 12,99 € »
 pub fn euros(cents: i64) -> String {
     let negatif = cents < 0;
-    let valeur = cents.abs();
+    let valeur = cents.unsigned_abs();
     let entier = valeur / 100;
     let decimales = valeur % 100;
     let mut texte = String::new();
@@ -41,7 +41,7 @@ pub fn euros(cents: i64) -> String {
     texte
 }
 
-fn groupe_milliers(mut nombre: i64) -> String {
+fn groupe_milliers(mut nombre: u64) -> String {
     if nombre < 1000 {
         return nombre.to_string();
     }
@@ -62,30 +62,36 @@ fn groupe_milliers(mut nombre: i64) -> String {
     texte
 }
 
-/// Total par mois : un abonnement annuel compte pour un douzième.
-pub fn total_mensuel(abonnements: &[Abonnement]) -> i64 {
-    let mut mensuel: i64 = 0;
-    let mut annuel: i64 = 0;
-    for a in abonnements {
-        match a.periodicite {
-            Periodicite::Mensuel => mensuel += a.prix_cents,
-            Periodicite::Annuel => annuel += a.prix_cents,
-        }
+/// Part d'un abonnement dans un total mensuel : un abonnement annuel compte pour un douzième.
+pub fn equivalent_mensuel(prix_cents: i64, periodicite: Periodicite) -> i64 {
+    match periodicite {
+        Periodicite::Mensuel => prix_cents,
+        Periodicite::Annuel => (prix_cents as f64 / 12.0).round() as i64,
     }
-    mensuel + (annuel as f64 / 12.0).round() as i64
 }
 
-/// Total par an : douze fois le total mensuel exact.
-pub fn total_annuel(abonnements: &[Abonnement]) -> i64 {
-    let mut mensuel: i64 = 0;
-    let mut annuel: i64 = 0;
-    for a in abonnements {
-        match a.periodicite {
-            Periodicite::Mensuel => mensuel += a.prix_cents,
-            Periodicite::Annuel => annuel += a.prix_cents,
-        }
+/// Part d'un abonnement dans un total annuel.
+pub fn equivalent_annuel(prix_cents: i64, periodicite: Periodicite) -> i64 {
+    match periodicite {
+        Periodicite::Mensuel => prix_cents.saturating_mul(12),
+        Periodicite::Annuel => prix_cents,
     }
-    mensuel * 12 + annuel
+}
+
+/// Total par mois : un abonnement annuel compte pour un douzième.
+pub fn total_mensuel(abonnements: &[Abonnement]) -> i64 {
+    abonnements
+        .iter()
+        .map(|a| equivalent_mensuel(a.prix_cents, a.periodicite))
+        .sum()
+}
+
+/// Total par an : douze fois un abonnement mensuel, une fois un abonnement annuel.
+pub fn total_annuel(abonnements: &[Abonnement]) -> i64 {
+    abonnements
+        .iter()
+        .map(|a| equivalent_annuel(a.prix_cents, a.periodicite))
+        .sum()
 }
 
 /// Nombre de jours avant le renouvellement (négatif si la date est passée).

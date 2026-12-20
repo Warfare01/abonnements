@@ -1,6 +1,6 @@
 [package]
 name = "abonnements"
-version = "4.0.1"
+version = "4.1.0"
 edition = "2021"
 description = "Gestion d'abonnements, hors ligne, en français"
 
@@ -34,6 +34,9 @@ android-activity = { version = "0.6", features = ["native-activity"] }
 jni = "0.21"
 
 [profile.release]
+# Petit binaire, peu de mémoire : optimisation par taille, sans déroulement des exceptions.
 opt-level = "s"
 lto = "thin"
+codegen-units = 1
+panic = "abort"
 strip = true

@@ -14,6 +14,7 @@ use eframe::egui::{self, Align, Align2, Layout, RichText, CornerRadius, Stroke};
 use egui::{Color32, Margin, Response, Vec2};
 
 use crate::calc;
+use crate::model::{Abonnement, Categorie};
 use crate::notify;
 use crate::storage::{self, Donnees};
 
@@ -25,6 +26,26 @@ pub enum Ecran {
     Formulaire,
     Detail(u64),
     Rappels,
+}
+
+/// Ordre d'affichage de la liste d'accueil.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Tri {
+    Date,
+    Prix,
+    Nom,
+}
+
+impl Tri {
+    pub const TOUS: [Tri; 3] = [Tri::Date, Tri::Prix, Tri::Nom];
+
+    pub fn libelle(self) -> &'static str {
+        match self {
+            Tri::Date => "Date",
+            Tri::Prix => "Prix",
+            Tri::Nom => "Nom",
+        }
+    }
 }
 
 const LARGEUR_MAX: f32 = 680.0;
@@ -43,6 +64,12 @@ pub struct App {
     pub notifs_disponibles: bool,
     /// Nombre de jours saisi dans le champ libre de l'écran Rappels.
     pub delai_texte: String,
+    /// Texte cherché dans la liste d'accueil.
+    pub recherche: String,
+    pub tri: Tri,
+    pub filtre: Option<Categorie>,
+    /// Dernier abonnement supprimé : il peut être remis tout de suite.
+    pub suppression_annulable: Option<Abonnement>,
     /// Hauteur des barres système (téléphone), en points.
     pub marge_haut: f32,
     pub marge_bas: f32,
@@ -74,6 +101,10 @@ impl App {
             notifs_bloquees: notify::bloquees(),
             notifs_disponibles: notify::disponibles(),
             delai_texte,
+            recherche: String::new(),
+            tri: Tri::Date,
+            filtre: None,
+            suppression_annulable: None,
             marge_haut: 0.0,
             marge_bas: 0.0,
             derniere_verif: 0.0,
@@ -98,6 +129,7 @@ impl App {
     pub fn annoncer(&mut self, message: impl Into<String>, instant: f64) {
         self.message = Some(message.into());
         self.message_jusqua = instant + 2.5;
+        self.suppression_annulable = None;
     }
 
     pub fn ouvrir_formulaire(&mut self, id: Option<u64>) {
@@ -123,10 +155,12 @@ impl App {
     }
 
     /// Chaque seconde : changement de date, notifications, fiche ouverte par un rappel.
+    /// Entre deux vérifications, l'application ne se redessine pas : moins de travail et de batterie.
     fn tick(&mut self, ctx: &egui::Context) {
         let instant = ctx.input(|i| i.time);
-        if instant - self.derniere_verif < 1.0 {
-            ctx.request_repaint_after(std::time::Duration::from_millis(400));
+        let manque = 1.0 - (instant - self.derniere_verif);
+        if manque > 0.05 {
+            ctx.request_repaint_after(std::time::Duration::from_secs_f64(manque));
             return;
         }
         self.derniere_verif = instant;
@@ -140,7 +174,8 @@ impl App {
             notify::synchroniser(&self.donnees);
         }
 
-        if self.notifs_disponibles {
+        // L'état des notifications ne sert que sur l'écran Rappels.
+        if self.ecran == Ecran::Rappels && self.notifs_disponibles {
             self.notifs_bloquees = notify::bloquees();
         }
 
@@ -155,7 +190,7 @@ impl App {
             }
         }
 
-        ctx.request_repaint_after(std::time::Duration::from_millis(400));
+        ctx.request_repaint_after(std::time::Duration::from_secs(1));
     }
 }
 
@@ -202,7 +237,7 @@ impl eframe::App for App {
                 )
                 .show(ctx, |ui| {
                     cadre(ui, |ui| {
-                        if bouton_principal(ui, "Ajouter un abonnement") {
+                        if bouton_principal(ui, "+ Ajouter un abonnement") {
                             self.ouvrir_formulaire(None);
                         }
                     });
@@ -335,25 +370,58 @@ impl App {
         let instant = ctx.input(|i| i.time);
         if instant > self.message_jusqua {
             self.message = None;
+            self.suppression_annulable = None;
             return;
         }
+        let mut annuler = false;
+        let propose_annulation = self.suppression_annulable.is_some();
+        // Bandeau en bas : il ne cache ni le titre, ni le bouton « Rappels », ni le bouton du bas.
         egui::Area::new(egui::Id::new("bandeau_message"))
-            .anchor(Align2::CENTER_TOP, [0.0, 14.0 + self.marge_haut])
+            .anchor(Align2::CENTER_BOTTOM, [0.0, -(86.0 + self.marge_bas)])
             .order(egui::Order::Foreground)
             .show(ctx, |ui| {
                 egui::Frame::new()
                     .fill(theme::VERT)
                     .corner_radius(CornerRadius::same(12))
-                    .inner_margin(Margin::symmetric(16, 10))
+                    .inner_margin(Margin::symmetric(16, 8))
                     .show(ui, |ui| {
-                        ui.label(
-                            RichText::new(message)
-                                .strong()
-                                .color(Color32::from_rgb(0x07, 0x1F, 0x11)),
-                        );
+                        ui.horizontal(|ui| {
+                            ui.label(
+                                RichText::new(message)
+                                    .strong()
+                                    .color(theme::TEXTE_SUR_VERT),
+                            );
+                            if propose_annulation {
+                                ui.add_space(6.0);
+                                let bouton = egui::Button::new(
+                                    RichText::new("Annuler")
+                                        .size(13.5)
+                                        .strong()
+                                        .color(Color32::WHITE),
+                                )
+                                .fill(theme::VERT_FONCE)
+                                .stroke(Stroke::new(1.0_f32, theme::VERT_FONCE))
+                                .corner_radius(CornerRadius::same(9))
+                                .min_size(Vec2::new(72.0, 32.0));
+                                if ui.add(bouton).clicked() {
+                                    annuler = true;
+                                }
+                            }
+                        });
                     });
             });
-        ctx.request_repaint();
+        if annuler {
+            if let Some(abonnement) = self.suppression_annulable.take() {
+                if !self.donnees.abonnements.iter().any(|a| a.id == abonnement.id) {
+                    self.donnees.abonnements.push(abonnement);
+                }
+                self.enregistrer();
+                self.annoncer("Abonnement restauré.", instant);
+            }
+        }
+        ctx.request_repaint_after(std::time::Duration::from_secs_f64(
+            (self.message_jusqua - instant).max(0.05),
+        ));
     }
 
     fn boite_confirmation(&mut self, ctx: &egui::Context) {
@@ -383,7 +451,7 @@ impl App {
                         .color(theme::TEXTE),
                 );
                 ui.label(
-                    RichText::new("Cette action ne peut pas être annulée.")
+                    RichText::new("Vous pourrez annuler pendant 6 secondes.")
                         .size(13.0)
                         .color(theme::TEXTE_DOUX),
                 );
@@ -398,12 +466,15 @@ impl App {
             });
 
         if supprimer {
-            self.donnees.abonnements.retain(|a| a.id != id);
+            if let Some(pos) = self.donnees.abonnements.iter().position(|a| a.id == id) {
+                self.suppression_annulable = Some(self.donnees.abonnements.remove(pos));
+            }
             self.confirmation = None;
             self.ecran = Ecran::Accueil;
             self.enregistrer();
             let instant = ctx.input(|i| i.time);
-            self.annoncer("Abonnement supprimé.", instant);
+            self.message = Some("Abonnement supprimé.".to_string());
+            self.message_jusqua = instant + 6.0;
         } else if annuler {
             self.confirmation = None;
         }

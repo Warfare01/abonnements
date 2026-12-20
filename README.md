@@ -9,11 +9,23 @@ Même code en Rust pour Android (APK) et pour le PC (Windows).
 
 - Noter un abonnement : nom, prix, périodicité (mensuel ou annuel), date, catégorie.
 - Résumé en euros : total par mois, total par an, nombre d'abonnements actifs.
+- Dépenses par catégorie : barres colorées et pourcentage du total mensuel.
+- Recherche par nom (sans tenir compte des accents), filtre par catégorie et tri par date, prix ou nom.
 - Liste triée par date de renouvellement, avec code couleur : vert, orange à moins de 7 jours, rouge à moins de 3 jours.
-- Fiche détaillée avec modification et suppression (avec confirmation).
+- Fiche détaillée avec coût par mois et coût par an, modification et suppression.
+- Suppression avec confirmation, puis bouton « Annuler » pendant 6 secondes pour remettre l'abonnement.
 - Rappels avant chaque renouvellement : interrupteur, choix 1 jour, 3 jours, 7 jours ou 1 mois, champ libre de 1 à 365 jours, liste des rappels prévus.
 - Notifications Android avec le nom, le prix et la date. Elles marchent application fermée et après un redémarrage du téléphone.
 - Données stockées sur le téléphone ou le PC, sans compte et sans serveur.
+
+## Sécurité et sauvegarde
+
+- L'application n'a pas la permission Internet : aucune donnée ne quitte l'appareil.
+- Le fichier des abonnements n'est lisible que par votre compte (droits 600 sur Android et Linux).
+- Une copie de secours (`abonnements.json.bak`) est écrite à chaque sauvegarde. Si le fichier principal est abîmé, la copie de secours est utilisée.
+- Un fichier illisible est mis de côté (`abonnements.json.corrompu`) : il n'est jamais écrasé par une nouvelle sauvegarde.
+- Les données sont vérifiées à la lecture : noms nettoyés et limités à 60 caractères, prix bornés, identifiants uniques, 500 abonnements au maximum, fichier limité à 2 Mo.
+- Android : la sauvegarde en ligne et le transfert vers un autre appareil sont désactivés. Le contenu des notifications est caché sur l'écran verrouillé.
 
 ## Installation
 
@@ -21,7 +33,7 @@ Télécharger les fichiers sur la page des versions : https://github.com/Warfare
 
 ### Téléphone Android
 
-1. Copier `Abonnements-4.0.1-Android.apk` sur le téléphone.
+1. Copier `Abonnements-4.1.0-Android.apk` sur le téléphone.
 2. Toucher le fichier pour l'installer.
 3. Autoriser l'installation depuis cette source si Android le demande.
 4. Ouvrir l'application, puis écran « Rappels » : activer les rappels et autoriser les notifications.
@@ -30,7 +42,7 @@ Configuration : Android 7.0 (API 24) ou plus récent, processeurs arm64 et armv7
 
 ### PC Windows
 
-1. Télécharger `Abonnements-4.0.1-Installateur.exe`.
+1. Télécharger `Abonnements-4.1.0-Installateur.exe`.
 2. Double-cliquer dessus, puis suivre les trois écrans de l'installateur en français.
 3. Lancer « Abonnements » depuis le menu Démarrer ou le Bureau.
 
@@ -57,7 +69,7 @@ bash scripts/construire-installateur.sh
 ```
 
 Le script compile le programme PC, puis empaquette l'installateur avec Inno Setup.
-Sortie : `dist/Abonnements-4.0.1-Installateur.exe`.
+Sortie : `dist/Abonnements-4.1.0-Installateur.exe`.
 Le compilateur Inno Setup doit être présent ; le script indique son chemin s'il manque.
 
 ### APK Android
@@ -92,12 +104,13 @@ Les bibliothèques `android/app/src/main/jniLibs/*.so` sont envoyées : elles pe
 | Chemin | Rôle |
 | --- | --- |
 | `src/model.rs` | Abonnement, catégories, périodicités, réglages |
-| `src/calc.rs` | Totaux, dates de renouvellement, textes en français |
-| `src/storage.rs` | Sauvegarde locale au format JSON |
+| `src/calc.rs` | Totaux, coûts par mois et par an, dates de renouvellement, textes en français |
+| `src/storage.rs` | Sauvegarde locale au format JSON, copie de secours, vérification des données |
 | `src/notify.rs` | Appel des alarmes Android (aucune action sur PC) |
 | `src/ui/` | Écrans : accueil, formulaire, détail, rappels, thème |
 | `src/lib.rs` | Démarrage PC et Android |
 | `android/` | Projet Gradle, activité, notifications et démarrage automatique |
+| `android/app/src/main/res/xml/data_extraction_rules.xml` | Blocage de la sauvegarde en ligne et du transfert |
 | `android/app/src/main/jniLibs/` | Bibliothèques Rust compilées pour arm64 et armv7 |
 | `scripts/construire-apk.sh` | Construction de l'APK |
 | `assets/icone-512.png` | Logo : carré bleu arrondi avec un signe euro |

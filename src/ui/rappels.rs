@@ -182,15 +182,12 @@ impl App {
             ui.add_space(12.0);
         }
 
-        let abonnements = self.donnees.abonnements.clone();
-        if abonnements.is_empty() {
+        if self.donnees.abonnements.is_empty() {
             carte(ui, |ui| {
                 ui.label(
-                    RichText::new(
-                        "Ajoutez un abonnement pour voir ici les rappels prévus.",
-                    )
-                    .size(14.0)
-                    .color(theme::TEXTE_DOUX),
+                    RichText::new("Ajoutez un abonnement pour voir ici les rappels prévus.")
+                        .size(14.0)
+                        .color(theme::TEXTE_DOUX),
                 );
             });
             return;
@@ -212,15 +209,16 @@ impl App {
 
         let jours_avant = self.donnees.reglages.jours_avant;
         let aujourd_hui = self.aujourd_hui;
-        let mut lignes: Vec<(NaiveDate, String, i64, NaiveDate)> = abonnements
+        // La liste emprunte les abonnements : aucune copie n'est faite à chaque image.
+        let mut lignes: Vec<(NaiveDate, &crate::model::Abonnement)> = self
+            .donnees
+            .abonnements
             .iter()
             .filter_map(|a| {
-                calc::date_rappel_effective(a, jours_avant, aujourd_hui).map(|jour| {
-                    (jour, a.nom.clone(), a.prix_cents, a.prochaine)
-                })
+                calc::date_rappel_effective(a, jours_avant, aujourd_hui).map(|jour| (jour, a))
             })
             .collect();
-        lignes.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        lignes.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.nom.cmp(&b.1.nom)));
 
         if lignes.is_empty() {
             carte(ui, |ui| {
@@ -233,21 +231,30 @@ impl App {
             return;
         }
 
-        for (jour_rappel, nom, prix, prochaine) in lignes {
+        for (jour_rappel, abonnement) in lignes {
             carte(ui, |ui| {
-                let jours = calc::jours_restants(jour_rappel, self.aujourd_hui);
+                let jours = calc::jours_restants(jour_rappel, aujourd_hui);
+                ui.add(
+                    egui::Label::new(
+                        RichText::new(&abonnement.nom)
+                            .size(15.0)
+                            .strong()
+                            .color(theme::TEXTE),
+                    )
+                    .truncate(),
+                );
                 // La couleur du titre remplace la pastille : plus de texte qui passe dessous.
                 ui.label(
                     RichText::new(format!("Rappel le {}", calc::date_longue(jour_rappel)))
-                        .size(14.5)
+                        .size(13.5)
                         .strong()
                         .color(theme::couleur_urgence(jours)),
                 );
                 ui.label(
                     RichText::new(format!(
-                        "{nom} · {}, renouvellement le {}",
-                        calc::euros(prix),
-                        calc::date_courte(prochaine)
+                        "{} · renouvellement le {}",
+                        calc::euros(abonnement.prix_cents),
+                        calc::date_courte(abonnement.prochaine)
                     ))
                     .size(12.5)
                     .color(theme::TEXTE_DOUX),
@@ -274,7 +281,7 @@ fn interrupteur(ui: &mut egui::Ui, actif: &mut bool) -> egui::Response {
         reponse.mark_changed();
     }
     let animation = ui.ctx().animate_bool(reponse.id, *actif);
-    let fond = melange(theme::CARTE2, theme::VERT, animation);
+    let fond = theme::melange(theme::CARTE2, theme::VERT, animation);
     ui.painter().rect_filled(rect, CornerRadius::same(255), fond);
     let rayon = rect.height() * 0.5;
     let centre_x = rect.left() + rayon + (rect.width() - 2.0 * rayon) * animation;
@@ -289,8 +296,3 @@ fn interrupteur(ui: &mut egui::Ui, actif: &mut bool) -> egui::Response {
     reponse
 }
 
-fn melange(a: Color32, b: Color32, t: f32) -> Color32 {
-    let t = t.clamp(0.0, 1.0);
-    let canal = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round() as u8;
-    Color32::from_rgb(canal(a.r(), b.r()), canal(a.g(), b.g()), canal(a.b(), b.b()))
-}

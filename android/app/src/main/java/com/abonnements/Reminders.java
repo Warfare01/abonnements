@@ -201,10 +201,11 @@ public final class Reminders {
     }
 
     /**
-     * Hauteur des barres système (état et navigation), en pixels : {haut, bas}.
-     * L'interface dessinée en Rust s'en sert pour ne pas passer dessous.
+     * Hauteur des barres système (état et navigation), en pixels : haut dans les
+     * 32 bits forts, bas dans les 32 bits faibles. Un seul entier long est renvoyé :
+     * aucun tableau n'est créé à chaque appel depuis Rust.
      */
-    public static int[] insets() {
+    public static long insets() {
         if (insetHaut == 0 && insetBas == 0) {
             Activity activiteLocale = activite;
             if (activiteLocale != null) {
@@ -221,7 +222,7 @@ public final class Reminders {
                 }
             }
         }
-        return new int[] {insetHaut, insetBas};
+        return ((long) insetHaut << 32) | (insetBas & 0xFFFFFFFFL);
     }
 
     // ------------------------------------------------------------------
@@ -304,6 +305,9 @@ public final class Reminders {
                 .setStyle(new Notification.BigTextStyle().bigText(texte))
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentIntent(contenu)
+                .setCategory(Notification.CATEGORY_REMINDER)
+                // Écran verrouillé : le nom et le prix de l'abonnement restent cachés.
+                .setVisibility(Notification.VISIBILITY_PRIVATE)
                 .setAutoCancel(true);
         if (Build.VERSION.SDK_INT < 26) {
             constructeur.setPriority(Notification.PRIORITY_DEFAULT);
