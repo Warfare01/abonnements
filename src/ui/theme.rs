@@ -1,6 +1,7 @@
 //! Couleurs et style : mode sombre, cartes arrondies, texte lisible.
 
 use std::collections::BTreeMap;
+use std::sync::{Arc, OnceLock};
 
 use eframe::egui::{self, Color32, CornerRadius, FontFamily, FontId, Stroke, TextStyle};
 
@@ -94,7 +95,59 @@ fn visuels_sombres() -> egui::Visuals {
     v
 }
 
+/// Largeur de la texture des polices par point de densité de l'écran.
+const TEXTURE_PAR_POINT: f32 = 1024.0;
+/// Bornes de la largeur de la texture des polices, en pixels.
+const TEXTURE_MIN: f32 = 1024.0;
+const TEXTURE_MAX: f32 = 4096.0;
+/// Limite réelle de la carte graphique, relevée au premier passage.
+static LIMITE_CARTE: OnceLock<usize> = OnceLock::new();
+
+/// Charge les polices : Ubuntu Light (362 Ko) pour le texte et NotoEmoji (419 Ko) en
+/// secours, pour les noms qui contiennent un emoji ou un symbole. Les deux autres
+/// polices par défaut d'egui (texte monospace et gros emoji) ne servent pas ici.
+fn charger_polices(ctx: &egui::Context) {
+    let mut polices = egui::FontDefinitions::empty();
+    polices.font_data.insert(
+        "ubuntu".to_owned(),
+        Arc::new(egui::FontData::from_static(include_bytes!(
+            "../../assets/polices/Ubuntu-Light.ttf"
+        ))),
+    );
+    polices.font_data.insert(
+        "noto-emoji".to_owned(),
+        Arc::new(egui::FontData::from_static(include_bytes!(
+            "../../assets/polices/NotoEmoji-Regular.ttf"
+        ))),
+    );
+    for famille in [FontFamily::Proportional, FontFamily::Monospace] {
+        if let Some(liste) = polices.families.get_mut(&famille) {
+            liste.push("ubuntu".to_owned());
+            liste.push("noto-emoji".to_owned());
+        }
+    }
+    ctx.set_fonts(polices);
+}
+
+/// Limite la largeur de la texture des polices (1024 à 4096 pixels selon la densité de
+/// l'écran, sans dépasser la carte graphique). Sans cela, egui la crée à la largeur
+/// maximale de la carte (souvent 16384 pixels) : plusieurs mégaoctets pour peu de glyphes.
+pub fn limiter_texture_polices(ctx: &egui::Context) {
+    let carte = *LIMITE_CARTE
+        .get_or_init(|| ctx.input(|i| i.max_texture_side).max(TEXTURE_MIN as usize));
+    let desire =
+        (TEXTURE_PAR_POINT * ctx.pixels_per_point()).clamp(TEXTURE_MIN, TEXTURE_MAX) as usize;
+    ctx.input_mut(|i| i.max_texture_side = desire.min(carte));
+}
+
 pub fn appliquer(ctx: &egui::Context) {
+    charger_polices(ctx);
+    // Pas de préchargement : seuls les caractères affichés sont dessinés dans la texture.
+    ctx.options_mut(|o| o.preload_font_glyphs = false);
+
+    // Tailles de texte de l'interface : 12, 13, 14, 15, 16, 18, 20, 22, 24 et 28.
+    // Garder cette liste courte : chaque taille distincte ajoute ses propres glyphes
+    // dans la texture des polices (voir `limiter_texture_polices`).
     let mut style = (*ctx.style()).clone();
     style.visuals = visuels_sombres();
     style.text_styles = BTreeMap::from([

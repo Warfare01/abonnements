@@ -34,7 +34,7 @@ impl App {
                 [ui.available_width(), 44.0],
                 egui::TextEdit::singleline(&mut self.recherche)
                     .hint_text("Rechercher un abonnement…")
-                    .font(egui::FontId::proportional(15.5)),
+                    .font(egui::FontId::proportional(15.0)),
             );
             ui.add_space(8.0);
 
@@ -62,7 +62,7 @@ impl App {
             ui.horizontal(|ui| {
                 ui.label(
                     RichText::new("Trier par")
-                        .size(12.5)
+                        .size(12.0)
                         .color(theme::TEXTE_DOUX),
                 );
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -112,7 +112,7 @@ impl App {
                     } else {
                         "1 abonnement".to_string()
                     };
-                    ui.label(RichText::new(nombre).size(12.5).color(theme::TEXTE_DOUX));
+                    ui.label(RichText::new(nombre).size(12.0).color(theme::TEXTE_DOUX));
                 });
             });
             ui.add_space(2.0);
@@ -158,7 +158,7 @@ impl App {
         let espace = 8.0;
         // Trois tuiles de largeur fixe : sur un téléphone, la dernière doit rester dans l'écran.
         let largeur = ((disponible - 2.0 * espace) / 3.0 - 1.0).max(72.0);
-        let taille_valeur = if disponible < 380.0 { 15.0 } else { 19.0 };
+        let taille_valeur = if disponible < 380.0 { 15.0 } else { 20.0 };
 
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = espace;
@@ -213,7 +213,7 @@ impl App {
         carte(ui, |ui| {
             ui.label(
                 RichText::new("Dépenses par catégorie, par mois")
-                    .size(13.5)
+                    .size(13.0)
                     .strong()
                     .color(theme::TEXTE),
             );
@@ -230,7 +230,7 @@ impl App {
                     ui.painter().circle_filled(rect.center(), 5.0, couleur);
                     ui.label(
                         RichText::new(categorie.libelle())
-                            .size(13.5)
+                            .size(13.0)
                             .color(theme::TEXTE),
                     );
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -277,7 +277,7 @@ fn tuile(
                 ui.set_width(interieur);
                 ui.label(
                     RichText::new(etiquette)
-                        .size(11.5)
+                        .size(12.0)
                         .color(theme::TEXTE_DOUX),
                 );
                 ui.add_space(2.0);
@@ -340,7 +340,7 @@ fn bouton_large_secondaire(ui: &mut egui::Ui, texte: &str) -> bool {
         [ui.available_width(), 42.0],
         egui::Button::new(
             RichText::new(texte)
-                .size(14.5)
+                .size(14.0)
                 .strong()
                 .color(theme::ACCENT),
         )
@@ -375,7 +375,7 @@ fn carte_abonnement(
                     ui.add(
                         egui::Label::new(
                             RichText::new(&abonnement.nom)
-                                .size(17.5)
+                                .size(18.0)
                                 .strong()
                                 .color(theme::TEXTE),
                         )
@@ -389,7 +389,7 @@ fn carte_abonnement(
                                 calc::euros(abonnement.prix_cents),
                                 abonnement.periodicite.court()
                             ))
-                            .size(13.5)
+                            .size(13.0)
                             .color(theme::TEXTE_DOUX),
                         );
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -494,7 +494,7 @@ fn etat_vide(ui: &mut egui::Ui) {
                 rect.center(),
                 egui::Align2::CENTER_CENTER,
                 "+",
-                egui::FontId::proportional(32.0),
+                egui::FontId::proportional(28.0),
                 theme::ACCENT,
             );
             ui.add_space(12.0);

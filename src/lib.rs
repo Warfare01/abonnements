@@ -25,8 +25,9 @@ fn dossier_pc() -> PathBuf {
 }
 
 /// Logo de l'application, utilisé comme icône de la fenêtre.
+/// Image 64 × 64 : assez nette pour la barre des tâches, et 16 Ko au lieu de 256 Ko en mémoire.
 fn icone_fenetre() -> Option<std::sync::Arc<egui::IconData>> {
-    eframe::icon_data::from_png_bytes(include_bytes!("../assets/icone-256.png"))
+    eframe::icon_data::from_png_bytes(include_bytes!("../assets/icone-64.png"))
         .ok()
         .map(std::sync::Arc::new)
 }

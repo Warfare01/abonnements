@@ -1,6 +1,6 @@
 [package]
 name = "abonnements"
-version = "4.1.0"
+version = "4.2.0"
 edition = "2021"
 description = "Gestion d'abonnements, hors ligne, en français"
 
@@ -14,14 +14,15 @@ path = "src/main.rs"
 
 [dependencies]
 # Interface graphique : même code pour Android et pour le PC.
+# Sans les polices par défaut : l'application embarque seulement Ubuntu Light
+# (assets/polices), ce qui retire 1 Mo de polices inutilisées (emoji, monospace).
 eframe = { version = "0.32", default-features = false, features = [
     "android-native-activity",
-    "default_fonts",
     "glow",
     "wayland",
     "x11",
 ] }
-egui = "0.32"
+egui = { version = "0.32", default-features = false }
 # Dates, calculs de renouvellement, formats français.
 chrono = { version = "0.4", features = ["serde"] }
 # Sauvegarde locale au format JSON.
@@ -35,8 +36,8 @@ jni = "0.21"
 
 [profile.release]
 # Petit binaire, peu de mémoire : optimisation par taille, sans déroulement des exceptions.
-opt-level = "s"
-lto = "thin"
+opt-level = "z"
+lto = "fat"
 codegen-units = 1
 panic = "abort"
 strip = true

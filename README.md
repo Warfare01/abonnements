@@ -27,13 +27,22 @@ Même code en Rust pour Android (APK) et pour le PC (Windows).
 - Les données sont vérifiées à la lecture : noms nettoyés et limités à 60 caractères, prix bornés, identifiants uniques, 500 abonnements au maximum, fichier limité à 2 Mo.
 - Android : la sauvegarde en ligne et le transfert vers un autre appareil sont désactivés. Le contenu des notifications est caché sur l'écran verrouillé.
 
+## Légèreté
+
+- Deux polices embarquées seulement : Ubuntu Light pour le texte (362 Ko) et NotoEmoji en secours pour les noms avec emoji (419 Ko). Les quatre polices par défaut d'egui en pesaient 1,4 Mo.
+- Texture des polices limitée en largeur (1024 à 4096 pixels selon la densité de l'écran) : quelques centaines de Ko au lieu de plusieurs mégaoctets.
+- Icône de fenêtre en 64 × 64 pixels (16 Ko en mémoire).
+- Programme PC : 2,4 Mo. Installateur Windows : 2,5 Mo. APK Android : 5,7 Mo.
+- Au repos, l'application ne se redessine qu'une fois par seconde.
+- La mémoire restante vient surtout du moteur d'affichage (eframe) et du pilote graphique : sur le PC de test, une fenêtre vide du même moteur utilise déjà environ 79 Mo.
+
 ## Installation
 
 Télécharger les fichiers sur la page des versions : https://github.com/Warfare01/abonnements/releases
 
 ### Téléphone Android
 
-1. Copier `Abonnements-4.1.0-Android.apk` sur le téléphone.
+1. Copier `Abonnements-4.2.0-Android.apk` sur le téléphone.
 2. Toucher le fichier pour l'installer.
 3. Autoriser l'installation depuis cette source si Android le demande.
 4. Ouvrir l'application, puis écran « Rappels » : activer les rappels et autoriser les notifications.
@@ -42,7 +51,7 @@ Configuration : Android 7.0 (API 24) ou plus récent, processeurs arm64 et armv7
 
 ### PC Windows
 
-1. Télécharger `Abonnements-4.1.0-Installateur.exe`.
+1. Télécharger `Abonnements-4.2.0-Installateur.exe`.
 2. Double-cliquer dessus, puis suivre les trois écrans de l'installateur en français.
 3. Lancer « Abonnements » depuis le menu Démarrer ou le Bureau.
 
@@ -69,7 +78,7 @@ bash scripts/construire-installateur.sh
 ```
 
 Le script compile le programme PC, puis empaquette l'installateur avec Inno Setup.
-Sortie : `dist/Abonnements-4.1.0-Installateur.exe`.
+Sortie : `dist/Abonnements-4.2.0-Installateur.exe`.
 Le compilateur Inno Setup doit être présent ; le script indique son chemin s'il manque.
 
 ### APK Android
@@ -114,7 +123,9 @@ Les bibliothèques `android/app/src/main/jniLibs/*.so` sont envoyées : elles pe
 | `android/app/src/main/jniLibs/` | Bibliothèques Rust compilées pour arm64 et armv7 |
 | `scripts/construire-apk.sh` | Construction de l'APK |
 | `assets/icone-512.png` | Logo : carré bleu arrondi avec un signe euro |
-| `assets/icone-256.png` | Même logo, utilisé comme icône de la fenêtre sur PC |
+| `assets/icone-256.png` | Logo en grand, pour la documentation |
+| `assets/icone-64.png` | Icône de la fenêtre sur PC (16 Ko en mémoire) |
+| `assets/polices/` | Polices embarquées : `Ubuntu-Light.ttf` (texte), `NotoEmoji-Regular.ttf` (secours emoji), licences `UFL.txt` et `OFL.txt` |
 | `assets/icone.ico` | Icône Windows (programme, raccourcis, installateur) |
 | `assets/assistant-*.bmp` | Images de l'assistant d'installation |
 | `installateur/abonnements.iss` | Script de l'installateur Windows |

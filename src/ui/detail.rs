@@ -49,7 +49,7 @@ impl App {
                             ui.add(
                                 egui::Label::new(
                                     RichText::new(&abonnement.nom)
-                                        .size(21.0)
+                                        .size(22.0)
                                         .strong()
                                         .color(theme::TEXTE),
                                 )
@@ -144,13 +144,13 @@ impl App {
 fn cout(ui: &mut egui::Ui, etiquette: &str, valeur: &str) {
     ui.label(
         RichText::new(etiquette)
-            .size(12.5)
+            .size(12.0)
             .color(theme::TEXTE_DOUX),
     );
     ui.add_space(2.0);
     ui.label(
         RichText::new(valeur)
-            .size(19.0)
+            .size(20.0)
             .strong()
             .color(theme::TEXTE),
     );
@@ -160,11 +160,11 @@ fn ligne(ui: &mut egui::Ui, etiquette: &str, valeur: &str, couleur: Color32) {
     ui.horizontal(|ui| {
         ui.label(
             RichText::new(etiquette)
-                .size(13.5)
+                .size(13.0)
                 .color(theme::TEXTE_DOUX),
         );
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            ui.label(RichText::new(valeur).size(14.5).strong().color(couleur));
+            ui.label(RichText::new(valeur).size(14.0).strong().color(couleur));
         });
     });
     ui.add_space(4.0);

@@ -37,7 +37,7 @@ impl App {
                     );
                     ui.label(
                         RichText::new("Une notification avant chaque renouvellement.")
-                            .size(12.5)
+                            .size(12.0)
                             .color(theme::TEXTE_DOUX),
                     );
                 });
@@ -70,7 +70,7 @@ impl App {
                 );
                 ui.label(
                     RichText::new("Nombre de jours avant le renouvellement.")
-                        .size(12.5)
+                        .size(12.0)
                         .color(theme::TEXTE_DOUX),
                 );
                 ui.add_space(8.0);
@@ -82,7 +82,7 @@ impl App {
                     for delai in DELAIS {
                         let choisi = jours_avant == delai;
                         let bouton = egui::Button::new(
-                            RichText::new(texte_delai(delai)).size(14.5).color(if choisi {
+                            RichText::new(texte_delai(delai)).size(14.0).color(if choisi {
                                 Color32::WHITE
                             } else {
                                 theme::TEXTE
@@ -160,7 +160,7 @@ impl App {
                         RichText::new(
                             "Android empêche l'application d'afficher les rappels. Autorisez les notifications pour les recevoir.",
                         )
-                        .size(13.5)
+                        .size(13.0)
                         .color(theme::TEXTE),
                     );
                     ui.add_space(10.0);
@@ -175,7 +175,7 @@ impl App {
             carte(ui, |ui| {
                 ui.label(
                     RichText::new("Rappels par notification : disponibles dans la version Android.")
-                        .size(13.5)
+                        .size(13.0)
                         .color(theme::TEXTE_DOUX),
                 );
             });
@@ -246,7 +246,7 @@ impl App {
                 // La couleur du titre remplace la pastille : plus de texte qui passe dessous.
                 ui.label(
                     RichText::new(format!("Rappel le {}", calc::date_longue(jour_rappel)))
-                        .size(13.5)
+                        .size(13.0)
                         .strong()
                         .color(theme::couleur_urgence(jours)),
                 );
@@ -256,7 +256,7 @@ impl App {
                         calc::euros(abonnement.prix_cents),
                         calc::date_courte(abonnement.prochaine)
                     ))
-                    .size(12.5)
+                    .size(12.0)
                     .color(theme::TEXTE_DOUX),
                 );
             });

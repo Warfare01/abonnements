@@ -196,6 +196,9 @@ impl App {
 
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        // Texture des polices limitée en taille : moins de mémoire (voir theme.rs).
+        theme::limiter_texture_polices(ctx);
+
         self.tick(ctx);
 
         let largeur_fenetre = ctx.screen_rect().width();
@@ -283,7 +286,7 @@ impl App {
         cadre(ui, |ui| {
             if ecran == Ecran::Accueil {
                 ui.horizontal(|ui| {
-                    let taille_titre = if ui.available_width() < 340.0 { 22.0 } else { 25.0 };
+                    let taille_titre = if ui.available_width() < 340.0 { 22.0 } else { 24.0 };
                     ui.vertical(|ui| {
                         ui.label(
                             RichText::new("Mes abonnements")
@@ -320,7 +323,7 @@ impl App {
                     Ecran::Rappels => "Rappels",
                     Ecran::Accueil => "",
                 };
-                let taille_titre = if ui.available_width() < 340.0 { 22.0 } else { 25.0 };
+                let taille_titre = if ui.available_width() < 340.0 { 22.0 } else { 24.0 };
                 ui.label(
                     RichText::new(titre)
                         .size(taille_titre)
@@ -395,7 +398,7 @@ impl App {
                                 ui.add_space(6.0);
                                 let bouton = egui::Button::new(
                                     RichText::new("Annuler")
-                                        .size(13.5)
+                                        .size(13.0)
                                         .strong()
                                         .color(Color32::WHITE),
                                 )
@@ -503,7 +506,7 @@ pub fn bouton_principal(ui: &mut egui::Ui, texte: &str) -> bool {
         [largeur, 52.0],
         egui::Button::new(
             RichText::new(texte)
-                .size(16.5)
+                .size(16.0)
                 .strong()
                 .color(Color32::WHITE),
         )
